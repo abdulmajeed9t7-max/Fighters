@@ -166,13 +166,15 @@
     return skinCache[name] = t;
   }
 
-  function normUV(geo, k) {
-    const uv = geo.attributes.uv;
-    if (!uv) return;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / k, uv.getY(i) / k);
-    uv.needsUpdate = true;
+  function normUV(geo) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  if (!uv || !pos) return;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, pos.getX(i) * 0.01 + 0.5, pos.getZ(i) * 0.01 + 0.5);
   }
-
+  uv.needsUpdate = true;
+  }
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -211,7 +213,7 @@
 
   const key = new THREE.DirectionalLight(0xfff1d6, 2.6); key.position.set(-8, 12, 7); scene.add(key);
   const rim = new THREE.DirectionalLight(0x7aa8ff, 1.0); rim.position.set(7, 3, -9); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xbfdcff, 0x44506a, .9));
+  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
   const dark = new THREE.MeshStandardMaterial({ color: 0x14171c, metalness: .7, roughness: .5 });
 const glassMat = new THREE.MeshStandardMaterial({ color: 0x9a7420, metalness: .95, roughness: .08, envMapIntensity: 2.2 });
